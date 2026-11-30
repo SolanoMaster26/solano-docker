@@ -1,0 +1,22 @@
+# Blueprint de Render para el servidor Jam (usa el Dockerfile de esta carpeta).
+# Debe estar en la RAIZ del repo de GitHub, junto al Dockerfile y main.go.
+services:
+  - type: web
+    name: bitchord-jam            # tu URL sera https://bitchord-jam.onrender.com (si el nombre esta libre)
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    region: ohio                  # el mas cercano a Guatemala
+    healthCheckPath: /healthz
+    numInstances: 1               # las salas viven en memoria: solo 1 instancia
+    envVars:
+      - key: JAM_MAX_MEMBERS
+        value: "5"
+      - key: JAM_MAX_PARTIES
+        value: "50"
+      - key: JAM_CREATE_RATE_PER_MINUTE
+        value: "2"
+      - key: JAM_CONNECTION_IDLE_MS
+        value: "900000"
+      - key: JAM_TRUST_PROXY      # Render manda la IP real en X-Forwarded-For
+        value: "true"
