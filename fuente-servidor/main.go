@@ -1,6 +1,7 @@
 package main
 
 import (
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -17,6 +18,7 @@ import (
 	"time"
 
 	"github.com/gorilla/websocket"
+	_ "github.com/jackc/pgx/v5/stdlib"
 
 	"github.com/KabirSinghBhatia/BitChord/backend/clock"
 	"github.com/KabirSinghBhatia/BitChord/backend/codes"
@@ -28,6 +30,8 @@ import (
 )
 
 var (
+	streakDB *sql.DB
+	streakLimiter = newIPRateLimiter(time.Minute, 60, 10000)
 	store    = party.NewPartyStore()
 	hubInst  = hub.NewHub()
 	createLimiter = newIPRateLimiter(time.Minute, config.CreateRatePerMinute, config.RateLimitMaxEntries)
@@ -45,6 +49,9 @@ var (
 )
 
 func main() {
+	if err := initStreakDatabase(); err != nil {
+		log.Printf("shared streaks unavailable: %v", err)
+	}
 	go startHeartbeatTicker()
 	go startPresenceSweeper()
 
@@ -59,6 +66,12 @@ func main() {
 	mux.HandleFunc("GET /api/parties/{code}", handleGetParty)
 	mux.HandleFunc("GET /api/parties/{code}/preview", handlePreviewParty)
 	mux.HandleFunc("POST /api/parties/{code}/leave", handleLeaveParty)
+
+	// Shared friend streaks
+	mux.HandleFunc("POST /api/streaks", handleCreateStreak)
+	mux.HandleFunc("POST /api/streaks/{code}/join", handleJoinStreak)
+	mux.HandleFunc("GET /api/streaks/{code}", handleGetStreak)
+	mux.HandleFunc("POST /api/streaks/{code}/checkin", handleStreakCheckin)
 
 	// Open-app counter
 	mux.HandleFunc("POST /api/presence", handlePresence)

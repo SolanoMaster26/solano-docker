@@ -4,6 +4,15 @@ A small, self-contained setup for running your own **Listen Together** server
 for the [BitChord](https://github.com/kushagrasinghx/BitChord) music app: Go,
 one WebSocket per device, no database, no accounts. Pick a host below, deploy,
 and point the app at your URL.
+## Shared friend streaks
+
+This server also supports two-person shared streaks with a six-character invite
+code, daily `app` or self-reported `tiktok` check-ins, and a kitten that levels up
+every seven shared days. Configure a persistent PostgreSQL connection in the
+`DATABASE_URL` environment variable. The server creates its tables at startup.
+The app tokens are stored encrypted on Android; the server receives no account
+credentials or listening history. Without `DATABASE_URL`, existing Jam routes
+continue to work and streak routes return HTTP 503.
 
 ## Quick start
 
