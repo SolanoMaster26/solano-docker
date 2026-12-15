@@ -11,6 +11,7 @@ import (
 	"os"
 	"strings"
 	"time"
+	_ "time/tzdata"
 )
 
 const streakCodeAlphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -173,3 +174,4 @@ func loadStreak(ctx context.Context, code, viewer string) (streakView, error) {
 	view.CurrentStreak=streak; view.PetLevel=1+sharedDays/7
 	return view,nil
 }
+
