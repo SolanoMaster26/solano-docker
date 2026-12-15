@@ -139,6 +139,30 @@ func authorizedMember(r *http.Request, code string) (string, error) {
 	return memberID, err
 }
 
+// Deleting a shared streak removes it, its members, and check-ins for both people.
+func handleDeleteStreak(w http.ResponseWriter, r *http.Request) {
+	if !streakReady(w) { return }
+	if !allowStreakRequest(w, r) { return }
+	code := strings.ToUpper(strings.TrimSpace(r.PathValue("code")))
+	token := parseBearerToken(r)
+	if len(code) != 6 || token == "" {
+		jsonError(w, http.StatusNotFound, "not_found", "Streak code was not found.")
+		return
+	}
+	ctx, cancel := contextWithTimeout(5 * time.Second)
+	defer cancel()
+	result, err := streakDB.ExecContext(ctx, `DELETE FROM sol_shared_streaks WHERE code=$1 AND EXISTS (SELECT 1 FROM sol_shared_streak_members WHERE code=$1 AND token_hash=$2)`, code, hashStreakToken(token))
+	if err != nil {
+		jsonError(w, http.StatusInternalServerError, "database_error", "Could not delete streak.")
+		return
+	}
+	if count, _ := result.RowsAffected(); count == 0 {
+		jsonError(w, http.StatusNotFound, "not_found", "Streak code was not found.")
+		return
+	}
+	w.WriteHeader(http.StatusNoContent)
+}
+
 func handleGetStreak(w http.ResponseWriter, r *http.Request) {
 	if !streakReady(w) { return }
 	if !allowStreakRequest(w, r) { return }

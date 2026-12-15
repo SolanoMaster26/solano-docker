@@ -72,6 +72,7 @@ func main() {
 	mux.HandleFunc("POST /api/streaks/{code}/join", handleJoinStreak)
 	mux.HandleFunc("GET /api/streaks/{code}", handleGetStreak)
 	mux.HandleFunc("POST /api/streaks/{code}/checkin", handleStreakCheckin)
+	mux.HandleFunc("DELETE /api/streaks/{code}", handleDeleteStreak)
 
 	// Open-app counter
 	mux.HandleFunc("POST /api/presence", handlePresence)
@@ -107,7 +108,7 @@ func corsMiddleware(next http.Handler) http.Handler {
 		if origin != "" && config.IsAllowedOrigin(origin) {
 			w.Header().Set("Access-Control-Allow-Origin", origin)
 			w.Header().Set("Vary", "Origin")
-			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS")
 			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
 		}
 		if r.Method == "OPTIONS" {
